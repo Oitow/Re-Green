@@ -1,14 +1,12 @@
 import * as T from 'three'
 import {sites,home,R, rugged} from './sim.mjs'
+import {radius,ore,hash} from './geology.mjs'
+import {unload} from './projects.mjs'
 import * as M from './models.mjs'
 import {makeBot,pedestal} from './bot.mjs'
 
 const up=new T.Vector3(0,1,0), rnd=M.random(478)
 const vec=()=>new T.Vector3()
-function radius({x,y,z}){
-  const u=Math.sin(9*x+2*z)*Math.cos(11*y-4*x)+.43*Math.sin(16*(y+z))
-  return R+Math.max(0,u+.45)**2*1.83*Math.min(1,(1-z)*27)
-}
 function anchor(v,r=radius(v)){
   const g=new T.Group()
   g.position.copy(v).multiplyScalar(r)
@@ -21,7 +19,8 @@ function sphere(){
   const paints=sites.map(()=>[])
   const palette=a=>a.map(c=>new T.Color(c))
   const sand=palette([0xb66945,0xc68056,0xda965f,0xe6a66f])
-  const ash=palette([0x65576a,0x84666c,0x9c7066,0xb88170])
+  const ash=palette([0x615263,0x806879,0x92767d,0xaf8984])
+  const shelf=palette([0x478384,0x679997,0x86afa0,0xacc2a2])
   const grass=palette([0x338458,0x5ca345,0x87bf47,0x9ccd4c])
   const v=vec(),p=vec()
   for(let i=0;i<pos.count;i+=3){
@@ -36,8 +35,9 @@ function sphere(){
       const d=v.dot(sites[j])
       if(d>best){best=d;id=j}
     }
-    const shade=Math.min(3,Math.floor(rnd()*2.9+.68))
-    const base=(v.z>.99971?grass:rugged(v)?ash:sand)[shade]
+    const band=.85*Math.sin(radius(v)*2.65+v.x*12+v.y*9)
+    const shade=T.MathUtils.clamp(Math.floor(1.3+band+rnd()*1.8),0,3)
+    const base=(v.z>.99978?grass:[sand,ash,shelf][ore(v)])[shade]
     for(let k=i;k<i+3;k++)color.setXYZ(k,base.r,base.g,base.b)
     paints[id].push({i,base,green:grass[shade],distance:Math.acos(best)})
   }
@@ -68,7 +68,7 @@ function lights(scene){
   scene.add(new T.HemisphereLight(0xfffaff,0xcca5ab,1.58),sun,rim,sun.target)
   return sun
 }
-export function createWorld(canvas){
+export function createWorld(canvas,state){
   const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true})
   renderer.shadowMap.enabled=true
   renderer.shadowMap.type=T.PCFSoftShadowMap
@@ -85,38 +85,66 @@ export function createWorld(canvas){
   planet.add(base)
   const debris=Array.from({length:12},(_,i)=>M.junk(i))
   const trees=Array.from({length:9},(_,i)=>M.grove(i))
-  const rocks=Array.from({length:12},(_,i)=>M.rocks(i))
+  const rocks=Array.from({length:9},(_,i)=>M.outcrop(i%3,i))
+  const formations=Array.from({length:3},(_,i)=>M.tuft(i))
+  const drones=[M.builder(),M.builder(0x916eff)]
+  planet.add(...drones)
+  const towers=[]
+  const prefabs=Object.fromEntries(['mine','depot','garden'].map(t=>[t,M.foundation(t)]))
   const ring=(r,c)=>new T.Mesh(new T.TorusGeometry(r,.052,5,28),new T.MeshBasicMaterial({color:c}))
   const seedRing=ring(.69,0xbaff6d),buried=ring(1,0x53e8ff)
   const tiles=sites.map((v,i)=>{
-    const g=anchor(v),pile=debris[i%12].clone(),tree=trees[i%9].clone()
+    const g=anchor(v),pile=debris[Math.floor(hash(i,75)*12)].clone(),tree=trees[i%9].clone()
     const wreck=debris[0].clone(),mark=seedRing.clone(),signal=buried.clone()
     const factor=Math.min(3,1+Math.sqrt(i)*.15)
     wreck.scale.setScalar(2.12)
-    pile.rotation.y=i*3.75
+    pile.rotation.y=hash(i,18)*6.28
     pile.scale.setScalar(Math.min(1.65,factor))
     mark.rotation.x=signal.rotation.x=Math.PI/2
     mark.position.y=signal.position.y=.14
+    // Estimate the tangent plane for markers on sloping terrain.
+    const tangent=vec().crossVectors(v,up).normalize(),side=vec().crossVectors(v,tangent)
+    const gradient=axis=>radius(v.clone().addScaledVector(axis,.005).normalize())-radius(v.clone().addScaledVector(axis,-.005).normalize())
+    const normal=v.clone().addScaledVector(tangent,-gradient(tangent)).addScaledVector(side,-gradient(side)).normalize()
+    const offset=new T.Quaternion().setFromUnitVectors(up,normal.applyQuaternion(g.quaternion.clone().invert()))
+    for(const disc of [mark,signal])disc.quaternion.premultiply(offset)
     g.add(pile,tree,wreck,mark,signal)
     planet.add(g)
     return {g,pile,tree,wreck,mark,signal,factor,age:-1}
   })
   // Batch scattered rock formations, sharing geometry and material per variant.
   const clusters=[]
-  for(const rock of rocks){
-    const batch=new T.InstancedMesh(rock.geometry,rock.material,170)
-    const entries=[]
-    batch.receiveShadow=true
-    for(let j=0;j<170;j++){
-      const v=vec().setFromSphericalCoords(1,Math.acos(rnd()*2-1),rnd()*6.28)
-      const g=anchor(v)
-      g.scale.setScalar(v.z>.998?0:.32+rnd()**2*(rugged(v)?5:2))
-      g.updateMatrix();entries.push({v,matrix:g.matrix})
+  const samples=[...rocks,...formations].map(()=>[])
+  const scatter=M.random(state.seed)
+  for(let j=0;j<3200;j++){
+    const near=j<670, az=scatter()*6.28
+    const v=vec().setFromSphericalCoords(1,Math.acos(scatter()*2-1),az)
+    if(near){
+      const a=.035+scatter()**1.45*.39
+      v.set(Math.sin(a)*Math.cos(az),Math.sin(a)*Math.sin(az),Math.cos(a))
     }
+    const decor=near&&scatter()<.82
+    const scale=decor?.44+scatter()*1.25:(near?.25:1.04)+scatter()**2*(near?1.9:3.85)
+    if(sites.some(s=>s.dot(v)>Math.cos((1.45+scale*.96)/R)))continue
+    const g=anchor(v,radius(v)-.04)
+    g.rotateY(scatter()*6.28)
+    g.scale.setScalar(scale)
+    g.updateMatrix()
+    samples[(decor?9:ore(v))+3*(decor?0:Math.floor(scatter()*3))+(decor?j%3:0)].push({v,matrix:g.matrix})
+  }
+  ;[...rocks,...formations].forEach((rock,i)=>{
+    const entries=samples[i]
+    const batch=new T.InstancedMesh(rock.geometry,rock.material,entries.length)
+    batch.receiveShadow=true;batch.castShadow=true
     batch.frustumCulled=false
     clusters.push({batch,entries})
     planet.add(batch)
-  }
+  })
+  // Local pollinators share a single draw call for both flapping wings.
+  const wings=new T.InstancedMesh(new T.CircleGeometry(.131,5),new T.MeshBasicMaterial({side:T.DoubleSide,color:0xffe569}),96)
+  const wing=new T.Object3D()
+  wings.frustumCulled=false
+  planet.add(wings)
   const pointer=ring(1.94,0xffed5c)
   pointer.rotation.x=Math.PI/2
   pointer.position.y=.27
@@ -124,9 +152,9 @@ export function createWorld(canvas){
   const botColors={}
   for(const [role,color] of Object.entries({grab:0xffae30,leaf:0xbaff57,drill:0xff5523,scan:0x42c8ff}))
     botColors[role]=new T.MeshBasicMaterial({color})
-  const initial=new T.Quaternion().setFromEuler(new T.Euler(.018,-.003,0))
+  const initial=new T.Quaternion().setFromEuler(new T.Euler(.022,-.003,0))
   planet.quaternion.copy(initial)
-  let height=45,dist=380,focus=null,watch=-1,editing=false
+  let height=36,dist=380,focus=null,watch=-1,editing=false
   const bench=new T.Scene(),lens=new T.PerspectiveCamera(31,1,.1,80)
   lights(bench)
   const turntable=pedestal()
@@ -154,10 +182,10 @@ export function createWorld(canvas){
     }
     if(editing){
       const a=document.getElementById('stage').getBoundingClientRect()
-      const d=Math.max(5.3,6.45*a.height/a.width)
+      const d=Math.max(6.25,7.25*a.height/a.width)
       lens.aspect=w/h
-      lens.position.set(0,.84+d*.36,d)
-      lens.lookAt(0,.84,0)
+      lens.position.set(0,1.08+d*.36,d)
+      lens.lookAt(0,1.08,0)
       lens.setViewOffset(a.width,a.height,a.left*-1,a.top*-1,w,h)
     }
   }
@@ -170,10 +198,10 @@ export function createWorld(canvas){
     planet.quaternion.premultiply(new T.Quaternion().setFromEuler(new T.Euler(dy*speed,dx*speed,0))).normalize()
   }
   function magnify(ratio){height=T.MathUtils.clamp(height/ratio,10,dist*1.15)}
-  function center(){height=45;focus=initial;watch=-1}
+  function center(){height=36;focus=initial;watch=-1}
   function globe(){height=dist;focus=null;watch=-1}
   function track(n){watch=(watch+1)%n;height=13;focus=null;return watch}
-  function follow(v){watch=-1;focus=new T.Quaternion().setFromUnitVectors(v,home);height=18}
+  function follow(v){watch=-1;focus=new T.Quaternion().setFromUnitVectors(v,home);height=28}
   function pick(x,y){
     const ray=new T.Raycaster()
     ray.setFromCamera(new T.Vector2(x/innerWidth*2-1,1-y/innerHeight*2),camera)
@@ -194,20 +222,21 @@ export function createWorld(canvas){
       renderer.render(bench,lens)
       return
     }
-    if(watch>=0||focus||height!==45)flyIn=0
+    if(watch>=0||focus||height!==36)flyIn=0
     flyIn=Math.max(0,flyIn-dt*.56)
     const range=height+flyIn**3*(dist-height)
     if(watch>=0){
       const now=s.bots[watch].p.clone().applyQuaternion(planet.quaternion)
-      const aim=new T.Vector3(0,.047,1).normalize()
+      const aim=home
       const change=new T.Quaternion().setFromUnitVectors(now,aim)
       planet.quaternion.premultiply(new T.Quaternion().slerp(change,1-Math.exp(-dt*21))).normalize()
     }
     if(focus)planet.quaternion.slerp(focus,1-Math.exp(-dt*9))
     view.copy(home).applyQuaternion(planet.quaternion.clone().invert())
-    camera.position.z=radius(view)+range
-    const tilt=watch<0?0:Math.atan2(4.75,height-.65)
-    camera.rotation.x+=(tilt-camera.rotation.x)*(1-Math.exp(-dt*21))
+    const tilt=(watch<0?.69:.92)*T.MathUtils.clamp((87-range)/48,0,1)
+    camera.rotation.x=tilt
+    camera.position.set(0,-range*Math.sin(tilt),radius(view)+range*Math.cos(tilt))
+    sun.position.z=radius(view)+19;sun.target.position.z=radius(view)
     const threshold=Math.max(R/(R+range)-.074,Math.cos(Math.min(1.7,.22+range*.009)))
     for(const {batch,entries} of clusters){
       let n=0
@@ -215,6 +244,26 @@ export function createWorld(canvas){
       batch.count=n
       batch.instanceMatrix.needsUpdate=true
     }
+    for(const a of s.buildings){
+      const tile=tiles[a.id]
+      if(!towers[a.id]){
+        const blocks=prefabs[a.type].map(m=>m.clone())
+        tile.g.add(...blocks)
+        towers[a.id]=blocks
+      }
+      towers[a.id].forEach((m,j)=>m.visible=a.stage>j)
+    }
+    drones.forEach((drone,i)=>{
+      drone.visible=!!s.tech.hangar&&!!s.drones[i]
+      if(!drone.visible)return
+      const d=s.drones[i],task=s.buildings.find(o=>o.stage<3&&o.worker===i)
+      const altitude=4.26+Math.sin(time*5)*.11
+      drone.position.copy(d.p).multiplyScalar(radius(d.p)+altitude)
+      drone.quaternion.setFromUnitVectors(up,d.p)
+      if(!task&&!d.returning)drone.position.x+=i?-2.6:2.6
+      drone.userData.update(time,!!task&&!d.returning&&!d.weld,d.weld>0,altitude-.28-(task?.stage??0)*.62)
+    })
+    let insects=0
     tiles.forEach(({g,pile,tree,age,wreck,mark,signal,factor},i)=>{
       const l=s.land[i],f=l.state==='green'?1:l.age/3
       g.visible=sites[i].dot(view)>threshold
@@ -229,9 +278,22 @@ export function createWorld(canvas){
       signal.position.y=.18+.11*Math.sin(time*4)
       wreck.visible=l.state==='wreck'
       pile.visible=l.state==='junk'
-      tree.visible=f>0
+      tree.visible=f>0&&!towers[i]
+      if(tree.visible&&insects<96&&range<60&&sites[i].dot(view)>.975){
+        for(let j=0;j<2;j++){
+          const a=time*1.25+i*21+j*3
+          for(const k of [-1,1]){
+            wing.position.set(Math.sin(a)*1.75+k*.096,1.44+.48*Math.sin(a*1.8),Math.cos(a)*1.73)
+            wing.rotation.set(-1.1,k*Math.sin(22*time+i)*.85,.3)
+            wing.scale.set(.91,1.35,1)
+            wing.updateMatrix()
+            wings.setMatrixAt(insects++,wing.matrix.premultiply(g.matrix))
+          }
+        }
+      }
       if(s.priority===i && pointer.parent!==g)g.add(pointer)
     })
+    wings.count=insects;wings.instanceMatrix.needsUpdate=true
     pointer.visible=s.priority>=0 && pointer.parent===tiles[s.priority].g
     pointer.scale.setScalar(1+Math.sin(time*5)*.07)
     s.bots.forEach((b,i)=>{
@@ -248,7 +310,7 @@ export function createWorld(canvas){
       const {g,model,cargo,marker}=bots[i],p=b.p
       g.visible=p.dot(view)>threshold
       if(!g.visible)return
-      let dest=b.job==='out'?sites[b.id]:home
+      let dest=b.job==='out'?sites[b.id]:unload(s,b)
       if(b.job==='idle'||p.dot(dest)>.9999999)dest=up
       right.crossVectors(p,dest).normalize()
       forward.crossVectors(right,p).normalize()
@@ -261,7 +323,7 @@ export function createWorld(canvas){
       marker.visible=range>90||p.dot(view)<.96
       model.visible=!marker.visible
       if(model.visible)model.userData.update(time+i,b.job!=='idle'&&b.wait<=0)
-      cargo.position.y=model.position.y+1
+      cargo.position.y=model.position.y+(b.kit[1]==='legs'?1.5:1)
       cargo.visible=model.visible&&b.job==='back'
     })
     renderer.render(scene,camera)

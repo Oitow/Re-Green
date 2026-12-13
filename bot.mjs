@@ -39,8 +39,8 @@ const box=(g,...a)=>add(g,'box',...a),cyl=(g,...a)=>add(g,'cyl',...a)
 const ball=(g,...a)=>add(g,'ball',...a)
 export function makeBot([frame,drive,head,radio,power],detail=true){
   const rig=new T.Group(),chassis=group(rig),motor=group(rig),face=group(rig),antenna=group(rig),energy=group(rig)
-  const shell=shells[head], loaded=frame==='heavy',w=loaded?1.32:1.04
-  const rotors=[],wheels=[],eyes=[],arms=[]
+  const shell=shells[head]??yellow, loaded=frame==='heavy',w=loaded?1.32:1.04
+  const rotors=[],wheels=[],eyes=[],arms=[],legs=[]
   box(chassis,black,0,.39,0,w,.29,1.36)
   box(chassis,loaded?steel:white,0,.56,0,w+.06,.17,1.42)
   box(chassis,shell,0,.42,.714,.75,.13,.09)
@@ -49,6 +49,20 @@ export function makeBot([frame,drive,head,radio,power],detail=true){
     box(chassis,cyan,k*.43,.52,.77,.1,.06,.02)
     if(loaded)box(chassis,yellow,k*.61,.73,-.29,.17,.31,.77)
     const x=k*(w/2+.1)
+    if(drive==='legs'){
+      const hip=group(motor,k*.355,.91,0)
+      const knee=group(hip,0,-.415,0),foot=group(knee,0,-.415,0)
+      for(const joint of [hip,knee]){
+        cyl(joint,black,0,0,0,.135,.27,.135,0,0,pi/2)
+        cyl(joint,shell,.143*k,0,0,.092,.03,.092,0,0,pi/2)
+        box(joint,steel,0,-.218,0,.142,.4,.148)
+        box(joint,joint===hip?white:shell,0,-.21,.06,.198,.22,.11)
+      }
+      box(foot,black,0,-.012,.086,.41,.145,.55)
+      box(foot,shell,0,.069,.17,.36,.098,.31)
+      legs.push({hip,knee,foot,k})
+      continue
+    }
     if(drive==='track'){
       box(motor,black,x,.28,0,.34,.5,1.52)
       box(motor,steel,x,.32,0,.355,.28,1.38)
@@ -126,6 +140,21 @@ export function makeBot([frame,drive,head,radio,power],detail=true){
     for(let i=-2;i<=2;i++)box(energy,0x2765bf,i*.182,1.13,-.559,.163,.035,.47,-.27)
   }else for(let i=-1;i<=1;i++)cyl(energy,i===0?cyan:yellow,i*.233,.89,-.59,.093,.37)
   rig.userData.update=(time,moving)=>{
+    if(legs.length){
+      const phase=time*11
+      const lift=moving?.032*Math.sin(phase*2):.009*Math.sin(time*2)
+      for(const m of [chassis,face,antenna,energy])m.position.y=.53+lift
+      for(const {hip,knee,foot,k} of legs){
+        const swing=moving?k*Math.sin(phase):0
+        hip.position.y=.91+lift
+        const reach=.77+lift-(moving?.19*Math.max(0,k*Math.cos(phase)):0)
+        const z=swing*.246
+        const bend=Math.acos(Math.min(1,Math.hypot(reach,z)/.83))
+        hip.rotation.x=-Math.atan2(z,reach)-bend
+        knee.rotation.x=bend*2
+        foot.rotation.x=-hip.rotation.x-knee.rotation.x
+      }
+    }
     if(moving)for(const m of wheels)m.rotation.x=time*8
     for(const m of rotors)m.rotation.y=time*22
     for(const eye of eyes)eye.scale.y=time%3.8<.13?.12:1

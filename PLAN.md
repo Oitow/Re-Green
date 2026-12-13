@@ -18,13 +18,21 @@ Der zehnfache Radius gibt der Flotte längere Strecken und 600 Ziele. Die Werkst
 
 **Grenzen** Dekoration und Fahrzeuge haben noch keine gegenseitige Kollision. Die Solarenergie ist zunächst ein Zeitbonus. Große Entfernungen aktivieren einen Reisemodus. Der Planet ist ein zusammenhängendes Höhenfeld mit Geröll und Sand. Das Lager zeigt Teile pro gewähltem Steckplatz.
 
-## 0.2.1 · Lesbarkeit und Natur
+## 0.3 · Nova 03
+
+Ein langsamer Zweibeiner eröffnet die Runde. Die prozedurale Kugel verbindet Höhen, geologische Regionen und Rohstoffertrag. Aus den Kernen der Bergung finanzieren die Spieler 17 Forschungen, unabhängige Baudrohnen und permanente Anlagen. Die Oberflächenregeneration und das Bauen können parallel laufen.
+
+**Abnahme** Ein gespeicherter Weltcode ergibt wieder dieselben Standorte und Höhen. MIKA und LUMI bauen an getrennten Standorten. Bohrturm, Sammeldepot und Sporendom erfüllen ihre jeweiligen Funktionen auch nach dem Laden. Beide Testflotten können alle 600 Standorte begrünen.
+
+**Grenzen** Keine Kollision mit Felsen und keine physikalische Bodensimulation. Die Geologie bestimmt Terrain, Fahrtempo und Erträge. Die Beine sind gelenkig animiert. Gebäude entstehen auf festen, geräumten Standorten. Kein Fortschritt bei geschlossenem Spiel.
+
+## 0.3.1 · Lesbarkeit und Natur
 
 - Auf einem echten Android-Gerät Bildzeiten, Wärme und Bedienbarkeit zwischen 1 und 20 Bots messen. Schattenqualität und Auflösung bei Bedarf begrenzen. Ziel sind stabile 30 Bilder/s auf Mittelklassegeräten, 60 bei ausreichender Leistung.
 - Ladezustand, Rückweg und Ziel des ausgewählten Bots anzeigen. Freie Arbeitsflächen und ausstehende Lieferungen getrennt zählen.
 - Bei 25 Prozent Blumen, bei 50 Prozent Bestäuber und bei 100 Prozent eine kurze Abschlussansicht mit Vergleich zum Start. Geräusche mit Stummschaltung. Prüfen, ob der Unterschied schon in der Fernansicht erkennbar ist.
 
-## 0.3 · Logistik
+## 0.3.2 · Logistik
 
 Zwei bis drei Sektoren mit unterschiedlichen Fahrtzeiten. Spieler entscheiden zwischen schnellen Sammlern und einer zweiten Station. Eine Vorschau zeigt gesparte Fahrzeit. Prüfen, dass ein einzelner Sammler alle Plätze erreichen kann und kein Ausbau für den Sieg zwingend nötig ist.
 
