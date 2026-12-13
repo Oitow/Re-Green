@@ -53,31 +53,6 @@ export function station(){
     b(white,-.24,1.82,-.115,.1,.22,.02)
   })
 }
-export function robot(t){
-  const shell=[orange,0x88e645,0xa592ff][t]
-  return model((p,b,c)=>{
-    b(ink,0,.27,0,.78,.26,.7)
-    for(const k of [-1,1]){
-      b(ink,.43*k,.21,0,.22,.36,.78)
-      for(const z of [-.24,0,.24])c(grey,k*.55,.21,z,.105,.04,.105,0,0,1.571)
-      b(white,k*.49,.59,0,.12,.34,.31)
-      b(shell,k*.48,.6,.34,.16,.13,.43)
-      b(ink,k*.48,.68,.56,.14,.24,.13)
-    }
-    b(shell,0,.58,0,.9,.52,.73)
-    b(white,0,.855,0,.74,.075,.58)
-    b(ink,0,.61,.364,.74,.37,.09)
-    for(const k of [-1,1])b(teal,k*.165,.63,.417,.093,.19,.04)
-    if(t===1){
-      c(0x367846,0,1,0,.04,.3,.04)
-      for(const k of [-1,1])p(stone,shell,k*.14,1.14,0,.23,.09,.13,0,0,k*.46)
-    }else{
-      c(ink,-.28,1,0,.025,.32,.025)
-      p(stone,shell,-.28,1.19,0,.089)
-    }
-    if(t===2)for(const k of [-1,1])c(teal,k*.3,.56,-.44,.12,.29,.12,1.57)
-  })
-}
 export function junk(i){
   const r=random(813+i*110)
   return model((p,b,c)=>{

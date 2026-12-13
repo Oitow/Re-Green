@@ -10,7 +10,15 @@ Der Startplanet hat 60 gleichmäßig verteilte Aufträge. Pro Lieferung gibt es 
 
 **Abnahme** Der erste Pflanzer ist in unter zehn Simulationssekunden erschwinglich. Zwei Bots und eine größere Flotte erreichen jeweils 100 Prozent. Auch nach dem Laden bleibt die Summe aus ausgegebenen und verfügbaren Teilen gleich dem Lieferwert. Alle Aktionen sind mit einer Hand oder per Maus erreichbar.
 
-## 0.2 · Lesbarkeit und Natur
+## 0.2 · Terra 02 und die Werkstatt
+
+Der zehnfache Radius gibt der Flotte längere Strecken und 600 Ziele. Die Werkstatt ersetzt den Direktkauf durch fünf Steckplätze. Die ersten fünf Funde ergeben einen Pflanzer. Die Folgefunde ermöglichen den Bau von Zerlegern, Scouts und weiteren Sammlern. Beim Wechsel der Aufgabe bleiben ausgebaute Teile im Lager. Spezialfunde ergänzen die regulären Lieferungen.
+
+**Abnahme** Im Hochformat einen Bot aus Fundteilen bauen, umbenennen und nach erneutem Laden wiederfinden. Fehlende Köpfe nur zur Vorschau zulassen. Ein abgebrochener Transport darf weder Teile duplizieren noch Schrott vernichten. Eine Flotte aus allen vier Rollen kann 600 Standorte vollständig begrünen.
+
+**Grenzen** Dekoration und Fahrzeuge haben noch keine gegenseitige Kollision. Die Solarenergie ist zunächst ein Zeitbonus. Große Entfernungen aktivieren einen Reisemodus. Der Planet ist ein zusammenhängendes Höhenfeld mit Geröll und Sand. Das Lager zeigt Teile pro gewähltem Steckplatz.
+
+## 0.2.1 · Lesbarkeit und Natur
 
 - Auf einem echten Android-Gerät Bildzeiten, Wärme und Bedienbarkeit zwischen 1 und 20 Bots messen. Schattenqualität und Auflösung bei Bedarf begrenzen. Ziel sind stabile 30 Bilder/s auf Mittelklassegeräten, 60 bei ausreichender Leistung.
 - Ladezustand, Rückweg und Ziel des ausgewählten Bots anzeigen. Freie Arbeitsflächen und ausstehende Lieferungen getrennt zählen.
@@ -22,7 +30,7 @@ Zwei bis drei Sektoren mit unterschiedlichen Fahrtzeiten. Spieler entscheiden zw
 
 ## 0.4 · Wasser und Module
 
-Auf einem zweiten Planeten müssen Wasserbots trockene Flächen vor dem Pflanzen bewässern. Ein tauschbares Modul pro Bot erhöht Reichweite, Tempo oder Ladung. Vorab die Kosten gegen die endliche Rohstoffmenge testen. Grundfunktionen und Rückbau müssen immer verfügbar sein.
+Auf einem zweiten Planeten müssen Wasserbots trockene Flächen vor dem Pflanzen bewässern. Die bestehenden Module um eine Pumpe und einen Tank erweitern. Vorab die Kosten gegen die endliche Rohstoffmenge testen. Grundfunktionen und Rückbau müssen immer verfügbar sein.
 
 ## 1.0 · Kleine Kampagne
 

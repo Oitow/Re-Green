@@ -1,6 +1,6 @@
 {
   "name":"re-green",
-  "version":"0.1.0",
+  "version": "0.2.0",
   "private":true,
   "scripts":{"test":"node test.mjs","build":"node build.mjs"},
   "dependencies":{"three":"0.180.0"},
