@@ -192,7 +192,22 @@ export function createWorld(canvas,state){
     ray.setFromCamera(new T.Vector2(x/innerWidth*2-1,1-y/innerHeight*2),camera)
     const terrainHit=ground.pick(ray)
     const hit=ray.intersectObjects(hits,false)[0]
-    if(hit&&(!terrainHit||hit.distance<terrainHit.distanceTo(camera.position)))return hit.object.userData.site
+    const limit=terrainHit?terrainHit.distanceTo(camera.position):Infinity
+    if(hit&&hit.distance<limit)return hit.object.userData.site
+    // A fingertip between open girders should still select the ruin.
+    let nearest=limit,selected=-1
+    const box=new T.Box3(),inverse=new T.Matrix4(),localRay=new T.Ray(),point=vec()
+    for(const m of hits){
+      const id=m.userData.site
+      if(state.land[id].state!=='wreck')continue
+      inverse.copy(m.matrixWorld).invert()
+      localRay.copy(ray.ray).applyMatrix4(inverse)
+      box.copy(m.geometry.boundingBox).expandByScalar(.35)
+      if(!localRay.intersectBox(box,point))continue
+      const d=point.applyMatrix4(m.matrixWorld).distanceTo(camera.position)
+      if(d<nearest){nearest=d;selected=id}
+    }
+    if(selected>=0)return selected
     const p=terrainHit
     if(!p)return -1
     planet.worldToLocal(p).normalize()
