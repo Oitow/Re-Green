@@ -1,6 +1,7 @@
 import {start,restore,tick,sites,total,parts,catalog,autoKit,target} from './sim.mjs'
 import {createLab} from './lab.mjs'
-import {minerals} from './geology.mjs'
+import {names} from './waste.mjs'
+import {minerals,craters,home,R,regions} from './geology.mjs'
 import {validPlot,plans} from './projects.mjs'
 import {workshop} from './workshop.mjs'
 import {createWorld} from './world.mjs'
@@ -28,7 +29,7 @@ function sky(){
 sky()
 addEventListener('resize',sky)
 let s=start(),saved=true,timeout,confirming=false
-const key='regreen.nova03.v3'
+const key='regreen.orbis04.v4'
 try{if(localStorage.getItem(key))s=restore(localStorage.getItem(key))}catch{saved=false}
 function save(){
   try{localStorage.setItem(key,JSON.stringify(s));saved=true}catch{saved=false}
@@ -55,7 +56,7 @@ function hud(){
   $('cores').textContent=s.cores+' ◆'
   $('openLab').classList.toggle('hint',s.cores>=3&&!s.tech.stride)
   $('loot').textContent=s.log.length?catalog[s.log[0]][1]:'Lager leer'
-  const pct=Math.floor(green*100/total)+'%'
+  const pct=(Math.floor(green*1000/total)/10).toLocaleString('de-DE')+' %'
   $('percent').textContent=pct
   $('fill').style.width=pct
   $('stats').textContent=green+' / '+total+' begrünt  ·  '+s.finds+(s.finds===1?' Teil geborgen':' Teile geborgen')
@@ -64,7 +65,7 @@ function hud(){
   const has=k=>s.bots.some(b=>b.kit[2]===k)
   const ready=autoKit(s).every(Boolean)
   const want=Object.keys(target).find(k=>target[k]===s.land[s.priority]?.state)
-  $('goal').textContent=green===total?'Nova 03 blüht!':
+  $('goal').textContent=green===total?'Orbis 04 blüht!':
     want?'Markiert · '+catalog[want][1]+(has(want)?' angefordert':' benötigt'):
     !has('grab')&&s.land.some(l=>l.state==='junk')?'Rüste einen Sammlerkopf aus':
     !s.tech.stride&&s.cores>=3?'Labor · Federknie für PIP erforschen':
@@ -92,9 +93,41 @@ $('restart').onclick=()=>{
   if(!confirming){confirming=true;$('restart').textContent='Spielstand löschen und neu starten?';return}
   s=start();save();location.reload()
 }
-$('center').onclick=world.center
-$('globe').onclick=world.globe
+let touring=-1
+function endTour(){
+  touring=-1
+  $('landmark').textContent='Erkunden'
+  $('next').hidden=true
+}
+function explore(){
+  const stops=['tower','crater','rig','car','basin','appliance','parts','hills']
+  const item=stops[++touring%stops.length]
+  let title
+  if(item==='crater'||item==='basin'){
+    const c=craters[item==='crater'?0:1]
+    world.follow(c.p,c.width*(innerWidth<innerHeight?8.6:5.5))
+    title='Krater · Ø '+Math.round(c.width*2)+' m'
+  }else if(item==='hills'){
+    world.follow(regions[4],319)
+    title='Hochland · Gebiet 05'
+  }else{
+    let id=s.land.findIndex(l=>l.kind===item&&['wreck','junk'].includes(l.state))
+    if(id===-1)id=s.land.findIndex(l=>l.kind===item)
+    const scale={tower:78,rig:45,car:24,parts:12,appliance:16}
+    world.follow(sites[id],scale[item],item==='tower'?9:item==='rig'?3:.65)
+    const l=s.land[id]
+    title=names[item]+' · '+Math.round(home.angleTo(sites[id])*R)+' m'
+    if(!['wreck','junk'].includes(l.state))title=names[item]+' · geräumt'
+  }
+  $('landmark').textContent=title
+  $('next').hidden=false
+}
+$('tour').onclick=explore
+$('next').onclick=explore
+$('center').onclick=()=>{endTour();world.center()}
+$('globe').onclick=()=>{endTour();world.globe();toast('100 Gebiete · Zum Landen tippen')}
 $('watch').onclick=()=>{
+  endTour()
   const i=world.track(s.bots.length)
   toast(s.bots[i].name+' · '+catalog[s.bots[i].kit[2]][1])
 }
@@ -117,7 +150,7 @@ canvas.onpointermove=e=>{
   if(tap&&Math.hypot(tap.x-e.x,tap.y-e.y)>6)tap=null
   const before=fingers.size===2?distance():0
   fingers.set(e.pointerId,e)
-  if(fingers.size===1)world.rotate(e.x-last.x,e.y-last.y)
+  if(fingers.size===1&&!tap){endTour();world.rotate(e.x-last.x,e.y-last.y)}
   else if(before)world.magnify(distance()/before)
 }
 canvas.onpointercancel=e=>{tap=null;fingers.delete(e.pointerId)}
@@ -131,18 +164,19 @@ canvas.onpointerup=e=>{
   const building=s.buildings.find(o=>o.id===id)
   if(building){toast(plans[building.type][0]+' · '+(building.stage===3?'Aktiv':'Bau '+building.stage+'/3'));return}
   if(Object.values(target).includes(s.land[id].state)){
-    if(s.bots.some(b=>b.id===id))toast('Bot unterwegs')
-    else {s.priority=s.priority===id?-1:id;toast(s.priority===-1?'Markierung entfernt':minerals[s.land[id].ore]+' · Ziel markiert')}
+    if(s.bots.some(b=>b.id===id))toast(names[s.land[id].kind]+' · Bot unterwegs')
+    else {s.priority=s.priority===id?-1:id;toast(s.priority===-1?'Markierung entfernt':names[s.land[id].kind]+' · '+minerals[s.land[id].ore])}
   }else if(s.land[id].state==='green')world.follow(sites[id])
   else toast('Wird bearbeitet')
 }
 canvas.onwheel=e=>{e.preventDefault();if($('work').hidden)world.magnify(Math.exp(-e.deltaY*.0015))}
 let last=performance.now(),time=0
 function event(kind,item){
+  if(kind==='cut'&&world.near(sites[item]))toast(names[s.land[item].kind]+' · Abbau '+(3-s.land[item].steps)+'/3')
   if(kind==='built')toast(plans[item][0]+' in Betrieb')
   if(kind==='green'){
     const n=s.land.filter(l=>l.state==='green').length
-    if(n===total){world.globe();toast('Nova 03 gerettet!')}
+    if(n===total){world.globe();toast('Orbis 04 gerettet!')}
     else if(n===1)toast('Dein erster Wald wächst!')
     else if(n%150===0)toast(n/total*100+' % des Planeten sind grün!')
   }

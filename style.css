@@ -151,3 +151,10 @@ aside{bottom:155px}
 #shop strong{font-size:14px}
 #goal{font-size:12px}
 }
+#explore{position:fixed;top:111px;left:3vw;display:flex;background:#0b1c2eea;border:var(--line);border-radius:24px;color:var(--green)}
+#explore button{background:transparent;border:none;height:39px;font-size:13px;font-weight:650;padding:0 12px}
+#explore #next{border-left:var(--line);font-size:23px;min-width:42px}
+#tour svg{fill:none;stroke:currentColor;stroke-width:1.75;width:19px;height:19px;margin-right:8px}
+body:has(#work:not([hidden])) #explore{display:none}
+@media(max-width:740px) and (orientation:portrait){#explore{top:calc(max(13px,env(safe-area-inset-top)) + 137px);left:50%;transform:translateX(-50%);white-space:nowrap}}
+@media(max-height:540px){#explore{top:60px}}

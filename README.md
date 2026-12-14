@@ -1,8 +1,22 @@
-# RE:GREEN · Nova 03
+# RE:GREEN · Orbis 04
 
-[Im Browser spielen](https://oitow.github.io/Re-Green/ReGreen.html?nova=03) · [Terra 02](https://oitow.github.io/Re-Green/Terra02.html) · [Erster Prototyp Keim 01](https://oitow.github.io/Re-Green/Keim01.html) · [Projektplan](PLAN.md)
+[Im Browser spielen](https://oitow.github.io/Re-Green/ReGreen.html?orbis=04) · [Nova 03](https://oitow.github.io/Re-Green/Nova03.html) · [Terra 02](https://oitow.github.io/Re-Green/Terra02.html) · [Erster Prototyp Keim 01](https://oitow.github.io/Re-Green/Keim01.html) · [Projektplan](PLAN.md)
 
-Ein Roboter setzt eine verlassene Welt instand. Jede Lieferung ist ein Bauteil. Baue aus deinen Funden eine Flotte, gib den Bots Namen und beobachte ihre Arbeit aus der Nähe.
+Ein Roboter setzt eine verlassene Welt instand. Jede Lieferung bringt Bauteile. Baue aus deinen Funden eine Flotte, gib den Bots Namen und beobachte ihre Arbeit aus der Nähe.
+
+## Orbis 04 · Die Schrottfelder
+
+Orbis hat einen mittleren Durchmesser von 2.000 Spielmetern. Auf der Kugel liegen 100 Gebiete mit je 24 Fundstellen. Tippe auf **Erkunden**, um zum ersten Turm zu springen. Der Pfeil führt zu Kratern, Wracks, Kleinteilen und ins Hochland. Die Kugeltaste zeigt den Planeten. Tippe auf ein Gebiet, um dort zu landen. Das Haus führt zur Station zurück.
+
+| Schrott | Bergung | Grundausbeute |
+| --- | --- | --- |
+| Schrauben, Platinen, Dosen und Spulen | Sammler | 1 Teil |
+| Altgeräte und Generatoren | Sammler | 1 Teil |
+| Autowracks | Zerleger, danach Sammler | 2 Teile |
+| Alte Raupenmaschinen | 3 Abbaustufen, dann Sammler | 4 Teile |
+| Eingestürzte Funktürme | 3 Abbaustufen, dann Sammler | 6 Teile |
+
+Ein Scout muss vergrabene Funde zuerst öffnen. Bonusfunde und Forschung können den Ertrag erhöhen. Tippe auf das Gerüst, um dem nächsten freien Zerleger Vorrang für diesen Turm zu geben. Angefangene Arbeit bleibt beim Laden erhalten. Ab 96 m Restweg nutzen Bots das schnelle Überlandtempo. Der Faltantrieb steigert diesen Faktor von 38 auf 100.
 
 ## Werkstatt und Forschung
 
@@ -42,7 +56,7 @@ Sammler transportieren auch die Funde von Scouts und Zerlegern. Große Wracks en
 
 ## Speichern und Technik
 
-Nova 03 hat 600 Standorte, einen Radius von 100 Spieleinheiten und einen eigenen lokalen Speicherstand. Der Stand von Terra 02 und Keim 01 bleibt im selben Browser unter dem bisherigen Schlüssel erhalten. Kein Konto, keine Offline-Simulation. Neustart im Pausenmenü mit Bestätigung.
+Orbis 04 hat 2.400 Standorte, einen Radius von 1.000 Spieleinheiten und einen eigenen lokalen Speicherstand. Der Stand von Nova 03, Terra 02 und Keim 01 bleibt im selben Browser unter dem bisherigen Schlüssel erhalten. Kein Konto, keine Offline-Simulation. Neustart im Pausenmenü mit Bestätigung.
 
 Für die Entwicklung mit Node 22 oder neuer im Projektordner ausführen.
 
@@ -55,6 +69,7 @@ python3 -m http.server 8080
 
 Die modulare index.html lädt Three.js 0.180.0 von jsDelivr. Die gebaute ReGreen.html enthält alles einschließlich Three.js und kann auch lokal in einem WebGL-2-Browser geöffnet werden. Für gleichbleibende Spielstände denselben Browser und dieselbe Adresse verwenden.
 
+- terrain.mjs unterteilt die Oberfläche je nach Sichtweite. waste.mjs erzeugt den Fundtyp, salvage.mjs die zugehörigen Modelle einschließlich der Abbaustufen.
 - geology.mjs erzeugt die Welt aus dem gespeicherten Startwert. projects.mjs steuert Forschung, Bau und Produktion. lab.mjs enthält die Bedienung.
 - sim.mjs verwaltet Teile, Aufträge, Materialbilanz und Wachstum unabhängig von der Darstellung.
 - world.mjs verwaltet Terrain, Kamera, Licht, Standortauswahl und Montageansicht.

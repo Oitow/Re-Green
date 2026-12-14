@@ -26,8 +26,8 @@ assert.equal(s.stock.leaf,1)
 assert(equip(s,1,before,'Birke'))
 assert.equal(s.stock.drill,1)
 assert(!equip(s,1,['cell','wheel','grab','whip','cell'],''))
-for(let i=0;i<6000;i++){
-  cycle(10)
+for(let i=0;i<10000;i++){
+  cycle(20,.1)
   const next=autoKit(s)
   if(next.every(Boolean)&&s.bots.length<20)assert(equip(s,s.bots.length,next,''))
   if(i%71===0)s=restore(JSON.stringify(s))
@@ -35,7 +35,7 @@ for(let i=0;i<6000;i++){
   const ids=s.bots.filter(b=>b.id!==-1).map(b=>b.id)
   assert.equal(ids.length,new Set(ids).size)
   if(s.land.every(l=>l.state==='green')){
-    console.log('Fertig nach',i/2,'s mit',s.bots.length,'Bots und',s.finds,'Funden')
+    console.log('Fertig nach',i*2,'s mit',s.bots.length,'Bots und',s.finds,'Funden')
     break
   }
 }
@@ -43,7 +43,7 @@ assert.equal(s.land.filter(l=>l.state==='green').length,total)
 assert.equal(new Set(s.bots.map(b=>b.kit[2])).size,4)
 console.log([0,1,2,3,4].reduce((n,i)=>n*options(i).length,1),'Kombinationen')
 
-import {sites,radius,ore,home} from './geology.mjs'
+import {sites,radius,ore,home,regions,R,impact,craters} from './geology.mjs'
 import {order,research,tech,unload} from './projects.mjs'
 const fingerprint=()=>sites.map(p=>[p.x,radius(p),ore(p)])
 s=start(7310)
@@ -86,8 +86,8 @@ cycle(598)
 assert(s.buildings.every(a=>a.stage===3))
 assert.equal(unload(s,{p:sites[ready[1]]}),sites[ready[1]])
 assert(s.green>0)
-for(let i=0;i<3500;i++){
-  cycle(10)
+for(let i=0;i<6500;i++){
+  cycle(20,.1)
   const next=autoKit(s)
   if(next.every(Boolean)&&s.bots.length<20)assert(equip(s,s.bots.length,next,''))
   if(i%71===0)s=restore(JSON.stringify(s))
@@ -96,3 +96,34 @@ for(let i=0;i<3500;i++){
 }
 assert.equal(s.green,total)
 console.log('Seed, alle 17 Upgrades, Montage, Förderung, Depot, Sporen und zweite Runde OK')
+
+assert.equal(R,1000)
+assert.equal(total,2400)
+assert.equal(regions.length,100)
+for(const seed of [102031,520392,990445]){
+  s=start(seed)
+  assert(craters.length>100)
+  assert(impact(craters[0].p)<-8)
+  const rim=craters[0].p.clone()
+  rim.x+=.028
+  assert(impact(rim.normalize())>1)
+  assert.equal(new Set(s.land.map(l=>l.kind)).size,5)
+  assert.equal(s.land.filter(l=>l.kind==='tower').length,100)
+  assert(Math.max(...sites.map(radius))-Math.min(...sites.map(radius))>80)
+  assert(sites.slice(0,5).every(p=>p.angleTo(home)*R<8))
+  const b=s.bots[0],id=23
+  b.kit[2]='drill'
+  s.priority=id
+  for(const steps of [2,1,0]){
+    for(let i=0;i<500&&s.land[id].steps>steps;i++)tick(s,.05)
+    assert.equal(s.land[id].steps,steps)
+    s=restore(JSON.stringify(s))
+  }
+  assert.equal(s.land[id].state,'junk')
+  s.bots[0].kit[2]='grab'
+  s.priority=id
+  while(!s.deliveries)tick(s,.05)
+  assert.equal(s.finds,6)
+  assert.equal(s.land[id].state,'clear')
+}
+console.log('Orbis · Krater, Höhe, Schrottvielfalt, Turmabbau und sechs geborgene Teile OK')

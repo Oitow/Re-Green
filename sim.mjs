@@ -1,5 +1,6 @@
 import {Vector3} from 'three'
-import {R,total,sites,home,generate,ore,rugged,hash} from './geology.mjs'
+import {R,total,sites,home,generate,rugged} from './geology.mjs'
+import {generateWaste,yields} from './waste.mjs'
 import {construct,unload,nearest} from './projects.mjs'
 export {R,total,sites,home,rugged}
 export const slots=['Rahmen','Antrieb','Kopf','Antenne','Energie']
@@ -12,7 +13,7 @@ export const catalog={
   rotor:[1,'Rotoren','Überfliegt Geröll mit 8,5 m/s Grundtempo'],
   grab:[2,'Sammler','Bringt lose Teile zur Station'],
   leaf:[2,'Pflanzer','Begrünt geräumte Flächen'],
-  drill:[2,'Zerleger','Zerlegt große Wracks zu Schrott'],
+  drill:[2,'Zerleger','Zerlegt Wracks und baut Türme in 3 Stufen ab'],
   scan:[2,'Scout','Spürt vergrabene Funde auf'],
   whip:[3,'Funkstab','Normale Zielerfassung'],
   radar:[3,'Radar','Reisetempo schon ab 12 statt 24 m'],
@@ -28,7 +29,7 @@ export function bot(name,kit){
 export function start(seed=Math.floor(100000+Math.random()*900000)){
   generate(seed)
   return {seed,tech:{},cores:0,green:0,deliveries:0,buildings:[],drones:[{p:home.clone(),weld:0,returning:false}],stock:Object.fromEntries(Object.keys(catalog).map(k=>[k,0])),finds:0,log:[],priority:-1,
-    bots:[bot('PIP-01',initial.slice())],land:sites.map((v,i)=>({ore:ore(v),state:i>6&&(i===7||hash(i,29)<.15)?'wreck':i>10&&(i===11||hash(i,54)<.17)?'buried':'junk',age:0}))}
+    bots:[bot('PIP-01',initial.slice())],land:sites.map(generateWaste)}
 }
 export function restore(raw){
   const s=JSON.parse(raw)
@@ -101,7 +102,7 @@ export function tick(s,dt,emit=()=>{}){
     const driveSpeed=drive==='legs'?(s.tech.stride?3.2:2):drive==='rotor'?(s.tech.sail?14.45:8.5):
       drive==='wheel'?(rugged(b.p)?3.1:5.2):5.8
     const speed=driveSpeed*(frame==='light'?1.15:1)*(s.tech.symbiosis?1+Math.min(100,Math.floor(s.green/3))*.01:1)
-    const boost=s.tech.warp&&distance>32?9:distance>(radio==='radar'?12:24)?4:1
+    const boost=distance>96?(s.tech.warp?100:38):s.tech.warp&&distance>32?9:distance>(radio==='radar'?12:24)?4:1
     const step=speed*boost*dt
     if(distance>step+(b.job==='back'?2:head==='grab'&&s.tech.winch?1.8:0)){
       b.p.applyAxisAngle(axis.crossVectors(b.p,dest).normalize(),step/R)
@@ -117,9 +118,14 @@ export function tick(s,dt,emit=()=>{}){
       salvage(s,emit)
       if(frame==='heavy'&&b.runs%2===0)salvage(s,emit)
       if(l.cache){salvage(s,emit,l.cache);delete l.cache}
+      for(let j=2;j<yields[l.kind];j++)salvage(s,emit)
     }else{
       if(!s.tech.winch||head!=='grab')b.p.copy(dest)
       if(head==='grab'){l.state='taken';b.job='back';continue}
+      if(head==='drill'&&--l.steps>0){
+        emit('cut',b.id)
+        continue
+      }
       l.state=head==='leaf'?'growing':'junk'
       if(head==='leaf'&&s.tech.roots){
         const id=nearest(s,b.p,'clear')

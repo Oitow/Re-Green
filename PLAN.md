@@ -26,13 +26,21 @@ Ein langsamer Zweibeiner eröffnet die Runde. Die prozedurale Kugel verbindet H�
 
 **Grenzen** Keine Kollision mit Felsen und keine physikalische Bodensimulation. Die Geologie bestimmt Terrain, Fahrtempo und Erträge. Die Beine sind gelenkig animiert. Gebäude entstehen auf festen, geräumten Standorten. Kein Fortschritt bei geschlossenem Spiel.
 
-## 0.3.1 · Lesbarkeit und Natur
+## 0.4 · Orbis und die Schrottfelder
+
+Der Radius wächst von 100 auf 1.000 m. Das Startgebiet behält die kurzen ersten Wege. Außerhalb liegen 99 weitere Fundgebiete. Hügel, Gebirgszüge und Einschlagkrater prägen das Gelände. Die ersten beiden Krater sind über die Erkundungsfunktion erreichbar. Der Zerleger baut Großmaschinen und Funkmaste von oben nach unten ab. Sammler übernehmen die Reststücke.
+
+**Abnahme** Die ersten fünf Fundstellen liegen unter acht Meter von der Station entfernt. Der Terrain-Test prüft Kraterboden, Rand und Höhenunterschiede. Drei Testwelten behalten den Turmfortschritt beim erneuten Laden. Zwei Flotten begrünen alle 2.400 Stellen mit und ohne Forschung.
+
+**Grenzen** Die Zerlegung nutzt sichtbare Modellstufen. Es gibt keine Einsturzphysik oder Kollisionsumfahrung. Die Überlandfahrt komprimiert lange Wege. Ältere Spielstände bleiben bei ihren jeweiligen Planeten.
+
+## 0.4.1 · Lesbarkeit und Natur
 
 - Auf einem echten Android-Gerät Bildzeiten, Wärme und Bedienbarkeit zwischen 1 und 20 Bots messen. Schattenqualität und Auflösung bei Bedarf begrenzen. Ziel sind stabile 30 Bilder/s auf Mittelklassegeräten, 60 bei ausreichender Leistung.
 - Ladezustand, Rückweg und Ziel des ausgewählten Bots anzeigen. Freie Arbeitsflächen und ausstehende Lieferungen getrennt zählen.
 - Bei 25 Prozent Blumen, bei 50 Prozent Bestäuber und bei 100 Prozent eine kurze Abschlussansicht mit Vergleich zum Start. Geräusche mit Stummschaltung. Prüfen, ob der Unterschied schon in der Fernansicht erkennbar ist.
 
-## 0.3.2 · Logistik
+## 0.4.2 · Logistik
 
 Zwei bis drei Sektoren mit unterschiedlichen Fahrtzeiten. Spieler entscheiden zwischen schnellen Sammlern und einer zweiten Station. Eine Vorschau zeigt gesparte Fahrzeit. Prüfen, dass ein einzelner Sammler alle Plätze erreichen kann und kein Ausbau für den Sieg zwingend nötig ist.
 

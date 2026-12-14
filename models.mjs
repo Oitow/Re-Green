@@ -8,7 +8,7 @@ export function random(seed){
   return ()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
 }
 // Bake the colored parts into one draw call per moving model.
-function model(make){
+export function model(make){
   const pos=[],rgb=[],v=new T.Vector3(),m=new T.Matrix4(),color=new T.Color()
   function part(shape,c,x,y,z,w,h=w,d=w,rx=0,ry=0,rz=0){
     color.set(c)

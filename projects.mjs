@@ -3,7 +3,7 @@ export const tech={
   stride:['Federknie',3,'Zweibeiner machen 60 % längere Schritte.'],
   winch:['Seilwinde',9,'Sammler greifen Schrott aus 1,8 m Entfernung.','stride'],
   sail:['Segelmodus',25,'Rotoren folgen dem Höhenwind und fliegen 70 % schneller.','winch'],
-  warp:['Faltantrieb',64,'Ab 32 m Restweg steigt das Reisetempo von 4× auf 9×.','sail'],
+  warp:['Faltantrieb',64,'Reisetempo 9× ab 32 m und 100× ab 96 m.','sail'],
   sort:['Magnetsieb',5,'Bei jeder vierten Lieferung fällt ein Extrateil ab.'],
   resonance:['Quarzresonanz',14,'Quarz liefert vier zusätzliche Kerne.','sort'],
   echo:['Echolot',28,'Scouts decken auch das nächste vergrabene Depot auf.','resonance'],
@@ -63,7 +63,7 @@ export function construct(s,dt,emit){
     }
     if(a.type==='garden'&&a.timer>=6){
       a.timer-=6
-      const i=nearest(s,sites[a.id],'clear',Math.cos(.25))
+      const i=nearest(s,sites[a.id],'clear',Math.cos(25/R))
       if(i>=0){s.land[i].state='growing';if(s.priority===i)s.priority=-1}
     }
   }
@@ -77,7 +77,7 @@ function assemble(s,d,a,dt,emit){
   const dest=a&&!d.returning?sites[a.id]:home
   const distance=d.p.angleTo(dest)*R
   if(distance>.001){
-    const step=dt*(distance>22?62:9)
+    const step=dt*(distance>96?350:distance>22?62:9)
     if(step>=distance)d.p.copy(dest)
     else d.p.applyAxisAngle(d.p.clone().cross(dest).normalize(),step/R)
     return
